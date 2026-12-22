@@ -15,53 +15,80 @@ permissions:
 jobs:
   mirror-core:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
           - tag: embedders-v1
             title: "MuXVS Embedders (v1)"
-            items: |
-              hubert_base.pt|https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/hubert_base.pt
-              korean_hubert_base.pt|https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/korean_hubert_base.pt
-              chinese_hubert_base.pt|https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/chinese_hubert_base.pt
-              portuguese_hubert_base.pt|https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/portuguese_hubert_base.pt
-              japanese_hubert_base.pt|https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/japanese_hubert_base.pt
+            asset: hubert_base.pt
+            url: https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/hubert_base.pt
+          - tag: embedders-v1
+            title: "MuXVS Embedders (v1)"
+            asset: korean_hubert_base.pt
+            url: https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/korean_hubert_base.pt
+          - tag: embedders-v1
+            title: "MuXVS Embedders (v1)"
+            asset: chinese_hubert_base.pt
+            url: https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/chinese_hubert_base.pt
+          - tag: embedders-v1
+            title: "MuXVS Embedders (v1)"
+            asset: portuguese_hubert_base.pt
+            url: https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/portuguese_hubert_base.pt
+          - tag: embedders-v1
+            title: "MuXVS Embedders (v1)"
+            asset: japanese_hubert_base.pt
+            url: https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/japanese_hubert_base.pt
           - tag: flashsr-v1
             title: "MuXVS FlashSR Weights (v1)"
-            items: |
-              sr_vocoder.pth|https://huggingface.co/datasets/jakeoneijk/FlashSR_weights/resolve/main/sr_vocoder.pth
-              student_ldm.pth|https://huggingface.co/datasets/jakeoneijk/FlashSR_weights/resolve/main/student_ldm.pth
-              vae.pth|https://huggingface.co/datasets/jakeoneijk/FlashSR_weights/resolve/main/vae.pth
+            asset: sr_vocoder.pth
+            url: https://huggingface.co/datasets/jakeoneijk/FlashSR_weights/resolve/main/sr_vocoder.pth
+          - tag: flashsr-v1
+            title: "MuXVS FlashSR Weights (v1)"
+            asset: student_ldm.pth
+            url: https://huggingface.co/datasets/jakeoneijk/FlashSR_weights/resolve/main/student_ldm.pth
+          - tag: flashsr-v1
+            title: "MuXVS FlashSR Weights (v1)"
+            asset: vae.pth
+            url: https://huggingface.co/datasets/jakeoneijk/FlashSR_weights/resolve/main/vae.pth
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ matrix.tag }}
       TITLE: ${{ matrix.title }}
+      ASSET: ${{ matrix.asset }}
+      URL: ${{ matrix.url }}
     steps:
-      - name: Mirror release group
-        env:
-          ITEMS: ${{ matrix.items }}
+      - name: Mirror single asset
         run: |
           set -euo pipefail
-          gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "$TITLE" --notes "Self-hosted mirror for MuXVS."
+          # Ensure release exists (ignore race if parallel job created it)
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "$TITLE" --notes "Self-hosted mirror for MuXVS." || true
+          fi
 
           EXISTING=$(gh release view "$TAG" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')
-          mkdir -p /tmp/mirror
+          if echo "$EXISTING" | grep -qx "$ASSET"; then
+            echo "SKIP $ASSET (already uploaded)"
+            exit 0
+          fi
 
-          while IFS='|' read -r asset url; do
-            [ -z "$asset" ] && continue
-            if echo "$EXISTING" | grep -qx "$asset"; then
-              echo "SKIP $asset (already uploaded)"
-              continue
+          mkdir -p /tmp/mirror
+          echo "Downloading $ASSET ..."
+          curl -fL --retry 5 --retry-delay 3 --retry-all-errors --speed-time 60 --speed-limit 10000 -sS -o "/tmp/mirror/$ASSET" "$URL"
+          ls -lh "/tmp/mirror/$ASSET"
+
+          echo "Uploading $ASSET to $TAG ..."
+          for attempt in 1 2 3; do
+            if gh release upload "$TAG" "/tmp/mirror/$ASSET" --repo "${{ github.repository }}" --clobber; then
+              rm -f "/tmp/mirror/$ASSET"
+              echo "Done mirroring $ASSET!"
+              exit 0
             fi
-            echo "Downloading $asset ..."
-            curl -fL --retry 3 --retry-delay 2 -sS -o "/tmp/mirror/$asset" "$url"
-            echo "Uploading $asset to $TAG ..."
-            gh release upload "$TAG" "/tmp/mirror/$asset" --repo "${{ github.repository }}" --clobber
-            rm -f "/tmp/mirror/$asset"
-          done <<< "$ITEMS"
-          echo "Done mirroring $TAG!"
+            echo "Upload attempt $attempt failed, retrying..."
+            sleep 5
+          done
+          exit 1
 
   mirror-extra-pretrains:
     if: ${{ inputs.include_extra_pretrains }}
@@ -104,7 +131,7 @@ jobs:
                           url = f"{hf_base}{rate}/{rel}"
                           dst = f"/tmp/mirror/{asset}"
                           print(f"Downloading {asset} ...")
-                          subprocess.run(["curl", "-fL", "--retry", "3", "--retry-delay", "2", "-sS", "-o", dst, url], check=True)
+                          subprocess.run(["curl", "-fL", "--retry", "5", "--retry-delay", "3", "--retry-all-errors", "-sS", "-o", dst, url], check=True)
                           print(f"Uploading {asset} ...")
                           subprocess.run(["gh", "release", "upload", "pretrains-extra-v1", dst, "--repo", repo, "--clobber"], check=True)
                           os.remove(dst)
