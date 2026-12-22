@@ -11,7 +11,10 @@ from gradio_ui.common import PROJECT_ROOT, model_dropdowns, refresh_models
 
 EMBEDDERS_DIR = os.path.join(PROJECT_ROOT, "assets", "models", "embedders")
 EMBEDDER_PATH = os.path.join(EMBEDDERS_DIR, "contentvec_base.pt")
-EMBEDDER_BASE_URL = "https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/"
+EMBEDDER_BASE_URL = "https://github.com/aalabay396-tech/MuXVS/releases/download/embedders-v1/"
+EMBEDDER_URL_OVERRIDES = {
+    "contentvec_base.pt": "https://github.com/aalabay396-tech/PolTrain/releases/download/models-v1/contentvec_base.pt",
+}
 EMBEDDER_MODELS = [
     "contentvec_base.pt",
     "hubert_base.pt",
@@ -45,11 +48,11 @@ def _install_embedder(model_name, custom_url, progress=gr.Progress()):
         if custom_url:
             if not custom_url.endswith((".pt", "?download=true")):
                 return "Ошибка: URL должен вести к .pt файлу или заканчиваться на '?download=true'."
-            if urllib.parse.urlparse(custom_url).netloc != "huggingface.co":
-                return "Ошибка: разрешён только huggingface.co."
+            if urllib.parse.urlparse(custom_url).netloc not in ("huggingface.co", "github.com", "objects.githubusercontent.com"):
+                return "Ошибка: разрешены только github.com и huggingface.co."
             model_url, model_name = custom_url, os.path.basename(urllib.parse.urlparse(custom_url).path)
         else:
-            model_url = EMBEDDER_BASE_URL + model_name
+            model_url = EMBEDDER_URL_OVERRIDES.get(model_name, EMBEDDER_BASE_URL + model_name)
 
         tmp_path = os.path.join(EMBEDDERS_DIR, "tmp_model.pt")
         progress(0.4, desc=f'[~] Установка "{model_name}"…')

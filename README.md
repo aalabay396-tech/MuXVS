@@ -24,7 +24,7 @@ Windows: `run-MuXVS-installer.bat`, затем `run-MuXVS.bat`.
 
 Вручную: `python app.py [--port 4000] [--server-name 127.0.0.1] [--offline]`.
 
-Запуск в Google Colab: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MuXolotl/MuXVS/blob/main/assets/MuXVS_Colab.ipynb) — установка, проверка окружения и запуск интерфейса с выбором способа доступа.
+Запуск в Google Colab: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aalabay396-tech/MuXVS/blob/main/assets/MuXVS_Colab.ipynb) — установка, проверка окружения и запуск интерфейса с выбором способа доступа.
 
 ## CLI
 

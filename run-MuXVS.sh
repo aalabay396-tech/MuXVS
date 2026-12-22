@@ -14,7 +14,7 @@ fi
 
 check_internet_connection() {
     echo "Checking the internet connection..."
-    if curl -s --max-time 5 https://huggingface.co > /dev/null 2>&1; then
+    if curl -s --max-time 5 https://github.com > /dev/null 2>&1; then
         echo "Internet connection is available."
         INTERNET_AVAILABLE=1
     else

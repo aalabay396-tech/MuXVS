@@ -21,7 +21,7 @@ exit /b %errorlevel%
 
 :check_internet_connection
 echo Checking the internet connection...
-"%PYTHON%" -c "import socket; socket.create_connection(('huggingface.co', 443), timeout=5)" >nul 2>&1
+"%PYTHON%" -c "import socket; socket.create_connection(('github.com', 443), timeout=5)" >nul 2>&1
 if errorlevel 1 goto :connection_unavailable
 echo Internet connection is available.
 set "INTERNET_AVAILABLE=1"

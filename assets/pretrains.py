@@ -9,9 +9,18 @@
 вокодера, а для вокодеров без встроенных наборов — «Без претрейна».
 """
 
-BASE_URL = "https://huggingface.co/Politrees/RVC_resources/resolve/main/pretrained/v2/"
+BASE_URL = "https://github.com/aalabay396-tech/MuXVS/releases/download/"
+POLTRAIN_RELEASES_URL = "https://github.com/aalabay396-tech/PolTrain/releases/download/"
 NO_PRETRAIN = "Без претрейна"
 DEFAULT_PRETRAIN = "Default"
+
+# Наборы, уже зеркалированные в релизах aalabay396-tech/PolTrain
+POLTRAIN_PRETRAIN_TAGS = {
+    "Default": "pretrain-default",
+    "Snowie v3.1": "pretrain-snowie",
+    "TITAN-Medium": "pretrain-titan",
+    "KLM v4.3 x3": "pretrain-klm",
+}
 
 # Вокодер -> {набор: {частота: (D-файл, G-файл)}}; пути относительно pretrained/v2/<частота>/.
 PRETRAINS = {
@@ -164,3 +173,16 @@ def pretrain_files(vocoder, name, sample_rate):
 def pretrain_rates(vocoder, name) -> tuple:
     """Частоты, для которых существует набор вокодера."""
     return tuple(pretrain_sets(vocoder).get(name, {}))
+
+
+def pretrain_url(vocoder, name, sample_rate, kind: str) -> str:
+    """Возвращает прямой URL к файлу D или G в собственных GitHub Releases."""
+    files = pretrain_files(vocoder, name, sample_rate)
+    if files is None:
+        raise ValueError(f"Претрейн «{name}» недоступен для {rate_label(sample_rate)}.")
+    d_file, g_file = files
+    remote_file = d_file if kind == "D" else g_file
+    filename = remote_file.split("/")[-1]
+    if name in POLTRAIN_PRETRAIN_TAGS:
+        return f"{POLTRAIN_RELEASES_URL}{POLTRAIN_PRETRAIN_TAGS[name]}/{filename}"
+    return f"{BASE_URL}pretrains-extra-v1/{rate_label(sample_rate)}__{filename}"

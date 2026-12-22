@@ -118,10 +118,10 @@ if exist "%PRINCIPAL%\ffmpeg.exe" (
 )
 
 echo Downloading ffmpeg and ffprobe...
-powershell -NoProfile -Command "& {Invoke-WebRequest -Uri 'https://huggingface.co/Politrees/RVC_resources/resolve/main/tools/ffmpeg/ffmpeg.exe?download=true' -OutFile 'ffmpeg.exe'}"
+powershell -NoProfile -Command "& {Invoke-WebRequest -Uri 'https://github.com/aalabay396-tech/ultimate-rvc/releases/download/models-v1/ffmpeg.exe' -OutFile 'ffmpeg.exe'}"
 if not exist "ffmpeg.exe" goto :download_error
 
-powershell -NoProfile -Command "& {Invoke-WebRequest -Uri 'https://huggingface.co/Politrees/RVC_resources/resolve/main/tools/ffmpeg/ffprobe.exe?download=true' -OutFile 'ffprobe.exe'}"
+powershell -NoProfile -Command "& {Invoke-WebRequest -Uri 'https://github.com/aalabay396-tech/ultimate-rvc/releases/download/models-v1/ffprobe.exe' -OutFile 'ffprobe.exe'}"
 if not exist "ffprobe.exe" goto :download_error
 
 echo ffmpeg and ffprobe downloaded.

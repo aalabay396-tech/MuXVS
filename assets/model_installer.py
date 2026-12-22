@@ -4,12 +4,11 @@ import re
 import requests
 from tqdm import tqdm
 
-from assets.pretrains import BASE_URL as PRETRAINS_BASE_URL
-from assets.pretrains import NO_PRETRAIN, has_pretrains, pretrain_files, pretrain_rates, pretrain_sets, rate_label
+from assets.pretrains import NO_PRETRAIN, has_pretrains, pretrain_files, pretrain_rates, pretrain_sets, pretrain_url, rate_label
 
-PREDICTORS = "https://huggingface.co/Politrees/RVC_resources/resolve/main/predictors/"
-EMBEDDERS = "https://huggingface.co/Politrees/RVC_resources/resolve/main/embedders/pytorch/"
-FLASH_SR = "https://huggingface.co/datasets/jakeoneijk/FlashSR_weights/resolve/main/"
+PREDICTORS = "https://github.com/aalabay396-tech/PolTrain/releases/download/models-v1/"
+EMBEDDERS = "https://github.com/aalabay396-tech/PolTrain/releases/download/models-v1/"
+FLASH_SR = "https://github.com/aalabay396-tech/MuXVS/releases/download/flashsr-v1/"
 
 # Корень репозитория, а не текущий каталог: обучение идёт в подпроцессах с cwd = корень.
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -121,7 +120,7 @@ def ensure_pretrains(vocoder, choice, sample_rate):
         if os.path.isfile(local_path):
             yield f"  ✓ {os.path.basename(local_path)} уже установлен"
         else:
-            remote = f"{PRETRAINS_BASE_URL}{rate}/{remote_file}"
+            remote = pretrain_url(vocoder, choice, sample_rate, kind)
             yield f"⬇ Скачиваю {choice} ({rate}, {kind})…"
             yield from download_with_progress(remote, local_path)
         paths[kind] = local_path

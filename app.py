@@ -99,7 +99,7 @@ with gr.Blocks(
         "[Telegram](https://t.me/politrees) · "
         "[Чат](https://t.me/+GMTP7hZqY0E4OGRi) · "
         "[YouTube](https://www.youtube.com/@Politrees) · "
-        "[GitHub](https://github.com/MuXolotl/MuXVS)",
+        "[GitHub](https://github.com/aalabay396-tech/MuXVS)",
     )
 
     with gr.Tab("Конвертация") as conversion_tab_ui:
